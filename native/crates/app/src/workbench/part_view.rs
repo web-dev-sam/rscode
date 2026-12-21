@@ -113,6 +113,15 @@ impl Workbench {
         }
     }
 
+    /// A change only the status bar draws (an extension's entry): its part view draws again, or every part while an
+    /// editor window, which draws its own status bar from the Workbench, is open.
+    pub(crate) fn notify_status_bar(&self, cx: &mut Context<Self>) {
+        match self.auxiliary_windows.part_ids().next() {
+            Some(_) => cx.notify(),
+            None => self.notify_parts(&[CachedPart::StatusBar], cx),
+        }
+    }
+
     /// `Workbench::render` runs again while its part views keep their frame. A notified view draws again inside the
     /// views around it, which gpui-fast draws again from last frame (fast/splice.rs) unless something they read
     /// changed: the Workbench reads `root_ping` first, so notifying it draws the Workbench, and a cached part view

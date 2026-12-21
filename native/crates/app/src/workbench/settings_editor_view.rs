@@ -544,7 +544,7 @@ impl Workbench {
         if select_all {
             self.settings_editor.search.select_all();
         }
-        self.blink_caret(InputId::SettingsSearch, window, cx);
+        self.blink_caret(InputId::SettingsSearch, cx);
         cx.notify();
     }
 
@@ -652,7 +652,7 @@ impl Workbench {
             editor.value_view.reset();
             let focus = editor.value_focus.clone();
             window.focus(&focus, cx);
-            self.blink_caret(InputId::SettingsValue, window, cx);
+            self.blink_caret(InputId::SettingsValue, cx);
         } else {
             let focus = editor.control_focus.clone();
             window.focus(&focus, cx);

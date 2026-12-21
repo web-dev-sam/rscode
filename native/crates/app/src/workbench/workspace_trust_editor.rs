@@ -642,7 +642,7 @@ impl Workbench {
         let focus = self.trust_editor.path_focus.get_or_insert_with(|| cx.focus_handle()).clone();
         window.focus(&focus, cx);
         self.trust_editor._path_blur = Some(cx.on_blur(&focus, window, |workbench, _, cx| drop(workbench.end_trusted_path_edit(cx))));
-        self.blink_caret(InputId::TrustedPath, window, cx);
+        self.blink_caret(InputId::TrustedPath, cx);
         cx.notify();
     }
 

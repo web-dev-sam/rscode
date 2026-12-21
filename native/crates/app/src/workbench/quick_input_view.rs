@@ -178,7 +178,7 @@ impl Workbench {
             let focus = self.quick_inputs.focus.clone();
             self.quick_inputs.focus_out = Some(cx.on_focus_out(&focus, window, |workbench, _, window, cx| workbench.quick_input_focus_lost(window, cx)));
         }
-        self.blink_caret(InputId::QuickInput, window, cx);
+        self.blink_caret(InputId::QuickInput, cx);
         cx.notify();
     }
 

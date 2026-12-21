@@ -173,7 +173,7 @@ impl Workbench {
         find.input.select_all();
         // `FindWidget.select`: "Reposition to last in history".
         find.history.add_to_history(&find.input.value, true);
-        self.blink_caret(InputId::ExplorerFind, window, cx);
+        self.blink_caret(InputId::ExplorerFind, cx);
         cx.notify();
     }
 

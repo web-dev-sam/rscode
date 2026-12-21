@@ -199,9 +199,13 @@ impl Workbench {
     /// Sets the application menu when what it shows changed, as `updateMenubar` does on menu changes.
     pub(super) fn update_menubar(&mut self, window: &Window, cx: &mut Context<Self>) {
         // The application menu is the focused window's (menubar.ts `onDidChangeWindowFocus`); a window in the
-        // background installs its menu again once it comes to the front.
-        if !window.is_window_active() && cx.windows().len() > 1 {
-            self.installed_menubar = None;
+        // background installs its menu again once it comes to the front. A lone window in the background keeps its
+        // menu and builds it again when it is active: building it reads `key_context`, a frame's worth of work, and
+        // every frame asks for it.
+        if !window.is_window_active() {
+            if cx.windows().len() > 1 {
+                self.installed_menubar = None;
+            }
             return;
         }
         let menubar = self.menubar(window);

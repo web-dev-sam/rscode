@@ -819,7 +819,7 @@ impl Workbench {
     pub(super) fn focus_scm_input(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let focus = self.scm.input_focus.clone();
         window.focus(&focus, cx);
-        self.blink_caret(InputId::ScmInput, window, cx);
+        self.blink_caret(InputId::ScmInput, cx);
     }
 
     /// scmInput.ts: an edit of the input box sets the repository's input, which the host hears.

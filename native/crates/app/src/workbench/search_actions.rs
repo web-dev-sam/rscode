@@ -527,7 +527,7 @@ impl Workbench {
             self.search.input_mut(field).value.select_all();
         }
         window.focus(&self.search.input(field).focus.clone(), cx);
-        self.blink_caret(InputId::Search(field), window, cx);
+        self.blink_caret(InputId::Search(field), cx);
         cx.notify();
     }
 

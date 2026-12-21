@@ -558,7 +558,7 @@ impl Workbench {
     pub(super) fn focus_keybindings_search(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let focus = self.keybindings_editor.search_focus.clone();
         window.focus(&focus, cx);
-        self.blink_caret(InputId::KeybindingsSearch, window, cx);
+        self.blink_caret(InputId::KeybindingsSearch, cx);
     }
 
     /// `searchWidget.setValue`: the value changes and filters after the delay.
@@ -781,7 +781,7 @@ impl Workbench {
         let focus = editor.when_focus.clone();
         window.focus(&focus, cx);
         editor.when_blur = Some(cx.on_blur(&focus, window, |workbench, window, cx| workbench.hide_when_input(window, cx)));
-        self.blink_caret(InputId::KeybindingsWhen, window, cx);
+        self.blink_caret(InputId::KeybindingsWhen, cx);
         cx.notify();
     }
 

@@ -275,7 +275,7 @@ impl Workbench {
             input.value.select_all();
         }
         window.focus(&input.focus.clone(), cx);
-        self.blink_caret(InputId::SearchEditor(field), window, cx);
+        self.blink_caret(InputId::SearchEditor(field), cx);
         cx.notify();
     }
 

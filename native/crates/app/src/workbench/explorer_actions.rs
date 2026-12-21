@@ -646,7 +646,7 @@ impl Workbench {
         self.explorer.input.reset();
         self.explorer.edit = Some(ExplorerEdit { renamed, input, f2_selection: 0, _blur: blur });
         window.focus(&focus, cx);
-        self.blink_caret(InputId::Explorer, window, cx);
+        self.blink_caret(InputId::Explorer, cx);
         cx.notify();
     }
 

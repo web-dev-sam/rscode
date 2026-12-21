@@ -23,8 +23,9 @@ use crate::quick_input::{Entry, Item, Kind, QuickInput};
 #[cfg(test)]
 mod tests;
 
-/// The stored `views.customizations` text and what it parses to.
-pub(super) type CustomizationsCache = RefCell<Option<(Option<String>, Rc<Value>)>>;
+/// The parsed `views.customizations`, the stored text it was parsed from and the profile storage's revision it was
+/// last checked at.
+pub(super) type CustomizationsCache = RefCell<Option<(u64, Option<String>, Rc<Value>)>>;
 // How often the movable view list was built (tests): the cache must keep this at one build per input.
 #[cfg(test)]
 thread_local! {
@@ -94,17 +95,22 @@ enum Destination {
 
 impl Workbench {
     /// `views.customizations` with its three maps, as `getStoredViewCustomizationsValue` parses it.
-    // Parsed once per stored value: `key_context` asks for every movable view's container.
+    // Parsed once per stored value: `key_context` asks for every movable view's container, many times a frame, so an
+    // unchanged storage answers from its revision without comparing the stored text.
     pub(super) fn view_customizations(&self) -> Rc<Value> {
         let storage = self.profile_storage.lock().unwrap();
-        let stored = storage.get(VIEWS_CUSTOMIZATIONS_KEY);
+        let revision = storage.revision();
         let mut cache = self.view_customizations_cache.borrow_mut();
-        if let Some((text, customizations)) = cache.as_ref()
-            && text.as_deref() == stored
-        {
-            return customizations.clone();
+        if let Some((checked, text, customizations)) = cache.as_mut() {
+            if *checked == revision {
+                return customizations.clone();
+            }
+            if text.as_deref() == storage.get(VIEWS_CUSTOMIZATIONS_KEY) {
+                *checked = revision;
+                return customizations.clone();
+            }
         }
-        let stored = stored.map(str::to_owned);
+        let stored = storage.get(VIEWS_CUSTOMIZATIONS_KEY).map(str::to_owned);
         drop(storage);
         let parsed: Option<Value> = stored.as_deref().and_then(|stored| serde_json::from_str(stored).ok());
         let mut customizations = parsed.filter(Value::is_object).unwrap_or_else(|| json!({}));
@@ -114,7 +120,7 @@ impl Workbench {
             }
         }
         let customizations = Rc::new(customizations);
-        *cache = Some((stored, customizations.clone()));
+        *cache = Some((revision, stored, customizations.clone()));
         customizations
     }
 

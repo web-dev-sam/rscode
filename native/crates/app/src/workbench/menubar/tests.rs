@@ -432,6 +432,8 @@ fn the_folder_and_file_menu_bar_matches_the_reference(cx: &mut TestAppContext) {
 #[gpui::test]
 fn a_frame_updates_the_menu_bar_200_ms_later(cx: &mut TestAppContext) {
     let (workbench, cx) = workbench(None, cx);
+    cx.update(|window, _| window.activate_window());
+    cx.run_until_parked();
     let draw = |cx: &mut gpui::VisualTestContext| cx.update(|window, cx| window.draw(cx).clear(cx));
     let checking = |cx: &mut gpui::VisualTestContext| workbench.read_with(cx, |workbench, _| workbench.installed_menubar.as_ref().unwrap().update_item.as_ref().is_some_and(|(_, id, _)| *id == "update.checking"));
     draw(cx);
@@ -443,6 +445,30 @@ fn a_frame_updates_the_menu_bar_200_ms_later(cx: &mut TestAppContext) {
     cx.executor().advance_clock(std::time::Duration::from_millis(200));
     cx.run_until_parked();
     assert!(checking(cx));
+}
+
+/// A lone window in the background does not build its menu bar again after each frame: building it reads
+/// `key_context`, and an idle window still draws now and then. It builds it again once it is in front.
+#[gpui::test]
+fn a_window_in_the_background_updates_the_menu_bar_once_it_is_active(cx: &mut TestAppContext) {
+    let (workbench, cx) = workbench(None, cx);
+    cx.update(|window, _| window.activate_window());
+    cx.run_until_parked();
+    let draw = |cx: &mut gpui::VisualTestContext| cx.update(|window, cx| window.draw(cx).clear(cx));
+    let checking = |cx: &mut gpui::VisualTestContext| workbench.read_with(cx, |workbench, _| workbench.installed_menubar.as_ref().unwrap().update_item.as_ref().is_some_and(|(_, id, _)| *id == "update.checking"));
+    draw(cx);
+    cx.deactivate_window();
+    workbench.update(cx, |workbench, _| workbench.update_state = crate::update::State::CheckingForUpdates { explicit: true });
+    draw(cx);
+    cx.executor().advance_clock(std::time::Duration::from_millis(200));
+    cx.run_until_parked();
+    assert!(!checking(cx), "the window in the background keeps its menu bar");
+    cx.update(|window, _| window.activate_window());
+    cx.run_until_parked();
+    draw(cx);
+    cx.executor().advance_clock(std::time::Duration::from_millis(200));
+    cx.run_until_parked();
+    assert!(checking(cx), "in front, it shows the current menu bar");
 }
 
 #[cfg(not(target_os = "macos"))]

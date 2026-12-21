@@ -8,6 +8,7 @@ use std::collections::BTreeMap;
 use std::error::Error;
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
 use rusqlite::types::ValueRef;
@@ -19,8 +20,17 @@ pub mod state;
 /// Matches upstream `SQLiteStorageDatabase.BUSY_OPEN_TIMEOUT` (2000 ms).
 const OPEN_BUSY_TIMEOUT: Duration = Duration::from_millis(2000);
 
+/// The source of `Storage::revision`: one counter for every storage, so two storages never share a revision.
+static REVISIONS: AtomicU64 = AtomicU64::new(1);
+
+fn next_revision() -> u64 {
+    REVISIONS.fetch_add(1, Ordering::Relaxed)
+}
+
 pub struct Storage {
     items: BTreeMap<String, String>,
+    /// Changes with every change of `items`; see `revision`.
+    revision: u64,
     /// Closed immediately on corruption, before releasing the shared file lock.
     connection: Option<Connection>,
     /// Declared after `connection` so field drop order keeps the shared lock through SQLite close.
@@ -54,6 +64,7 @@ impl Storage {
             Ok((connection, items, lease)) => {
                 storage.connection = Some(connection);
                 storage.items = items;
+                storage.revision = next_revision();
                 storage.lease = Some(lease);
             }
             Err(error) => {
@@ -69,6 +80,7 @@ impl Storage {
     pub fn in_memory() -> Storage {
         Storage {
             items: BTreeMap::new(),
+            revision: next_revision(),
             connection: None,
             lease: None,
             path: None,
@@ -82,6 +94,12 @@ impl Storage {
 
     pub fn get(&self, key: &str) -> Option<&str> {
         self.items.get(key).map(String::as_str)
+    }
+
+    /// A number that changes whenever an item does, unique across storages: a value derived from the items stays
+    /// valid while the revision it was made at is the storage's, without comparing the items.
+    pub fn revision(&self) -> u64 {
+        self.revision
     }
 
     pub fn items(&self) -> impl Iterator<Item = (&str, &String)> {
@@ -98,6 +116,7 @@ impl Storage {
             return;
         }
         self.items.insert(key.to_owned(), value);
+        self.revision = next_revision();
         if self.in_memory_fallback {
             if self.opened_busy {
                 self.pending_writes.insert(key.to_owned(), Some(self.items[key].clone()));
@@ -117,7 +136,9 @@ impl Storage {
     }
 
     pub fn delete(&mut self, key: &str) {
-        if self.items.remove(key).is_none() && !self.opened_busy {
+        if self.items.remove(key).is_some() {
+            self.revision = next_revision();
+        } else if !self.opened_busy {
             return;
         }
         if self.in_memory_fallback {
@@ -146,6 +167,7 @@ impl Storage {
     /// `onDidChangeValue` of another window).
     pub fn take_written(&mut self, key: &str, value: String) {
         self.items.insert(key.to_owned(), value);
+        self.revision = next_revision();
         self.pending_writes.remove(key);
     }
 
@@ -166,6 +188,7 @@ impl Storage {
                 }
             }
             self.items = items;
+            self.revision = next_revision();
         }
     }
 
@@ -462,6 +485,32 @@ mod tests {
         assert_eq!(storage.stored_items().len(), 0);
         assert!(!storage.erroneous);
         opened_erroneous
+    }
+
+    /// A cache keyed by `revision` (the parsed `views.customizations`) must miss after every change and only then.
+    #[test]
+    fn the_revision_changes_with_the_items_and_differs_between_storages() {
+        let path = test_dir("revision").join("storage.db");
+        let mut storage = Storage::open(&path);
+        let mut revision = storage.revision();
+        let mut changed = |storage: &Storage| std::mem::replace(&mut revision, storage.revision()) != storage.revision();
+        storage.set("key", "a".into());
+        assert!(changed(&storage), "a new item");
+        storage.set("key", "a".into());
+        assert!(!changed(&storage), "the same value");
+        storage.set("key", "b".into());
+        assert!(changed(&storage), "a new value");
+        storage.delete("missing");
+        assert!(!changed(&storage), "no item to delete");
+        storage.delete("key");
+        assert!(changed(&storage), "a deleted item");
+        storage.take_written("key", "c".into());
+        assert!(changed(&storage), "another window's value");
+        let other = Storage::open(&path);
+        storage.refresh();
+        assert!(changed(&storage), "a reread");
+        assert_ne!(other.revision(), storage.revision());
+        assert_ne!(Storage::in_memory().revision(), Storage::in_memory().revision());
     }
 
     #[test]

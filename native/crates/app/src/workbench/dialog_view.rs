@@ -170,7 +170,7 @@ impl Workbench {
             *focus_to_return = window.focused(cx);
         }
         window.focus(&focus, cx);
-        self.blink_caret(InputId::Dialog(0), window, cx);
+        self.blink_caret(InputId::Dialog(0), cx);
     }
 
     pub(super) fn dialog_input(&self, index: usize) -> Option<&ShownInput> {
@@ -270,7 +270,7 @@ impl Workbench {
             Some(input) => {
                 let focus = input.focus.clone();
                 window.focus(&focus, cx);
-                self.blink_caret(InputId::Dialog(index), window, cx);
+                self.blink_caret(InputId::Dialog(index), cx);
             }
             None if !shown.inputs.is_empty() => window.blur(cx),
             None => {}

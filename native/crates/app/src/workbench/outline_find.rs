@@ -95,7 +95,7 @@ impl Workbench {
         let find = &mut self.outline_pane.find;
         find.input.select_all();
         find.history.add_to_history(&find.input.value, true);
-        self.blink_caret(InputId::OutlineFind, window, cx);
+        self.blink_caret(InputId::OutlineFind, cx);
         cx.notify();
     }
 

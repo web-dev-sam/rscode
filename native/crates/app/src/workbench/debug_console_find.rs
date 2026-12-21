@@ -109,7 +109,7 @@ impl Workbench {
         }
         find.input.select_all();
         find.history.add_to_history(&find.input.value, true);
-        self.blink_caret(InputId::ReplFind, window, cx);
+        self.blink_caret(InputId::ReplFind, cx);
         cx.notify();
     }
 

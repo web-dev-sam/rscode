@@ -30,8 +30,9 @@ pub struct StatusEntry {
     pub show_progress: bool,
 }
 
-/// `ExtensionStatusBarItemService.setOrUpdateEntry`; alignment and priority stay those of the first call.
-pub fn set_or_update_entry(entries: &mut Vec<StatusEntry>, mut entry: StatusEntry) {
+/// `ExtensionStatusBarItemService.setOrUpdateEntry`; alignment and priority stay those of the first call. Returns
+/// whether the entries changed: extensions set an unchanged entry again on timers and events.
+pub fn set_or_update_entry(entries: &mut Vec<StatusEntry>, mut entry: StatusEntry) -> bool {
     if let Some(background) = entry.background_color.as_ref().and_then(|color| color["id"].as_str()) {
         let kind = match background {
             "statusBarItem.errorBackground" => Some("error"),
@@ -48,8 +49,11 @@ pub fn set_or_update_entry(entries: &mut Vec<StatusEntry>, mut entry: StatusEntr
         entry.align_left = existing.align_left;
         entry.priority = existing.priority;
         entry.secondary = existing.secondary;
+        if *existing == entry {
+            return false;
+        }
         *existing = entry;
-        return;
+        return true;
     }
     // statusbarModel.ts `sort`: higher priority to the left, then the extension id hash, then insertion order.
     let index = entries
@@ -57,6 +61,7 @@ pub fn set_or_update_entry(entries: &mut Vec<StatusEntry>, mut entry: StatusEntr
         .position(|other| other.align_left == entry.align_left && (other.priority < entry.priority || other.priority == entry.priority && other.secondary < entry.secondary))
         .unwrap_or(entries.len());
     entries.insert(index, entry);
+    true
 }
 
 /// `$setEntry(entryId, id, extensionId, name, text, tooltip, hasTooltipProvider, command, color, backgroundColor,
@@ -190,16 +195,21 @@ pub fn static_entry_dtos(extensions: &[ScannedExtension]) -> Vec<Value> {
 }
 
 impl Workbench {
-    /// `$setEntry`: defines or updates the entry; `$disposeEntry` removes it.
+    /// `$setEntry`: defines or updates the entry; `$disposeEntry` removes it. Only the status bar draws the entries
+    /// (statusbarPart.ts updates the entry's own item).
     pub(crate) fn set_extension_status_entry(&mut self, args: &[Value], cx: &mut Context<Self>) -> Outcome {
-        set_or_update_entry(&mut self.status_entries, entry_from_args(args));
-        cx.notify();
+        if set_or_update_entry(&mut self.status_entries, entry_from_args(args)) {
+            self.notify_status_bar(cx);
+        }
         Outcome::done()
     }
 
     pub(crate) fn dispose_extension_status_entry(&mut self, args: &[Value], cx: &mut Context<Self>) -> Outcome {
+        let count = self.status_entries.len();
         self.status_entries.retain(|entry| Some(entry.entry_id.as_str()) != args.first().and_then(Value::as_str));
-        cx.notify();
+        if self.status_entries.len() != count {
+            self.notify_status_bar(cx);
+        }
         Outcome::done()
     }
 }

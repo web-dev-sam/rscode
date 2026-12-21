@@ -269,7 +269,7 @@ impl Workbench {
         let focus = icon_select.search_focus.get_or_insert_with(|| cx.focus_handle()).clone();
         icon_select.grid_focus.get_or_insert_with(|| cx.focus_handle());
         window.focus(&focus, cx);
-        self.blink_caret(InputId::IconSelectSearch, window, cx);
+        self.blink_caret(InputId::IconSelectSearch, cx);
         cx.notify();
     }
 

@@ -345,8 +345,8 @@ impl Workbench {
         if state.is_revealed != revealed {
             self.find.toggled = Some(Instant::now());
             if state.is_revealed {
-                self.blink_caret(InputId::Find, window, cx);
-                self.blink_caret(InputId::Replace, window, cx);
+                self.blink_caret(InputId::Find, cx);
+                self.blink_caret(InputId::Replace, cx);
             } else {
                 self.find.find_view.reset();
                 self.find.replace_view.reset();
@@ -500,7 +500,7 @@ impl Workbench {
             _ => self.find.replace_input.select_all(),
         }
         window.focus(&self.input_focus(id).clone(), cx);
-        self.blink_caret(id, window, cx);
+        self.blink_caret(id, cx);
     }
 
     /// The inputs show the state's strings when an action set them (`_onStateChanged` searchString, replaceString),
@@ -1094,7 +1094,7 @@ impl Workbench {
 
     fn focus_input_keeping_selection(&mut self, id: InputId, window: &mut Window, cx: &mut Context<Self>) {
         window.focus(&self.input_focus(id).clone(), cx);
-        self.blink_caret(id, window, cx);
+        self.blink_caret(id, cx);
     }
 
     /// The Find in Selection toggle: a 22px toggle, disabled without a selection unless checked (`_updateToggleSelectionFindButton`).

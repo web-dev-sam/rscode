@@ -1253,6 +1253,22 @@ The report: 3.41 GB in the window process of 1.148.0.2 after a day with two wind
 - The reply to every request the workbench sent without waiting (each `$acceptModelChanged`) stayed in `Session::results`. Upstream's RPC protocol keeps no reply it was not asked to; `Session::forget_result` drops it when it arrives.
 - Each undo element held its own copies of the model's key, URI and path, in a 376 byte value inside the service's B-tree, and every push scanned all elements for garbage. The elements of a model share one `ModelResource`, the tree holds boxes, and `push` collects garbage only when it dropped a future. With both, the typing run grows 182 to 202 MB in 60 rounds. The first run after `package-app` is several times slower and higher for the old build and the new one (950 MB for the old), so a soak number comes from a second run.
 
+## Idle redraws (rscode#510, rscode#498)
+
+The report: the window process used 15 to 19% of a core while idle on Linux with the window in the background, with the VS Code checkout open (a `launch.json` of 50 configurations) and 53 extensions. A sample of the main thread showed whole-workbench frames 3 to 4 times a second, each 38 ms on a Ryzen 9 3900X. On 1.151.0.4 most of each frame was `folder_launch`, which copied the `launch` setting out of every layer for each debug view; `Configuration::folder_or_workspace_value` has removed that since. On main, idle frames came from two timers, found with a temporary `#[track_caller]` trace of `App::notify` and `Window::refresh`.
+
+- `$setEntry` notified the Workbench, so every part drew again each time an extension set a status bar entry, unchanged entries included: one of the extensions set its entry every 800 ms. `set_or_update_entry` now reports whether anything changed, and `Workbench::notify_status_bar` redraws only the status bar part, or every part while an editor window is open, as statusbarPart.ts updates only the entry's item.
+- An input's caret blink (`blink_caret`) notified the Workbench every 500 ms from the first focus until the input was reset. Search, Source Control and Search Editor inputs are never reset, so after one focus every part drew twice a second for the rest of the session. `input_caret_blink` now redraws only while the focused caret draws in an active window. A focused draw starts it again (`input_text`), the same way the editor's cursor blink restarts (`focused_cursor_look`).
+- Each frame scheduled a menubar update 200 ms later, which built the whole menubar and `key_context` again. A lone window in the background now skips this. It rebuilds the menubar when it becomes active (the activation redraws it), as menubar.ts `onDidChangeWindowFocus` does.
+- `view_customizations` compared the whole stored `views.customizations` text on each of its many calls per frame (23% of a frame). It now checks `Storage::revision` first, a counter that changes with every change to the storage's items and is never shared by two storages.
+
+Measured in release with thin LTO, on the same machine and in the same hour, with a separate instance on its own user data. The instance ran on a virtual output of a nested KWin, with the window active or behind another window, and was sampled with `perf stat -e task-clock` over 10 s:
+
+| Window | Main thread before | After | Whole-workbench frames before | After |
+|---|---|---|---|---|
+| In the background | 3.3 to 3.5% of a core | 0.15 to 0.17% | 1.3 a second | none |
+| Active | 3.5 to 3.6% | 0.33 to 0.37% | 1.35 a second | none |
+
 ## GPUI on gpui-fast (milestone 26, branch worktree-gpui-fast)
 
 - Low Power Mode scrolling: `WindowOptions::default` in `native/vendor/gpui-fast/crates/gpui/src/platform.rs` uses a 16,667 µs minimum frame interval instead of 33,333 µs, allowing active editor windows, including auxiliary windows, to present at 60 Hz. Inactive windows without sustained input retain their 30 fps limit; thermal limits, demand-driven idle behavior and normal-power display pacing are unchanged. `window.rs::low_power_scrolling_accepts_every_60hz_frame` checks two seconds of 60 Hz frame requests and the inactive limit. This removes the port's software cap; actual display-link delivery and scrolling frame times still need a Low Power Mode run against the reference before claiming measured 60 fps.

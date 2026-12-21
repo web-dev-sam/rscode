@@ -659,7 +659,7 @@ impl Workbench {
         let find = &mut self.debug_hover.find;
         find.input.select_all();
         find.history.add_to_history(&find.input.value, true);
-        self.blink_caret(InputId::DebugHoverFind, window, cx);
+        self.blink_caret(InputId::DebugHoverFind, cx);
         cx.notify();
     }
 

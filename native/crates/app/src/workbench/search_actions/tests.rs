@@ -17,6 +17,7 @@ use crate::workbench::Workbench;
 #[cfg(not(target_os = "macos"))]
 use crate::workbench::input_box_view::InputId;
 use crate::workbench::layout::Part;
+use crate::workbench::part_view::CachedPart;
 use crate::workbench::search_view::{MessagePart, RowKey, SearchField, SideBarView, keep_before_ellipsis};
 
 fn search<'a>(name: &str, cx: &'a mut TestAppContext) -> (PathBuf, gpui::Entity<Workbench>, &'a mut VisualTestContext) {
@@ -66,6 +67,40 @@ fn result_files(workbench: &gpui::Entity<Workbench>, dir: &Path, cx: &mut Visual
     workbench.read_with(cx, |workbench, _| {
         workbench.search.result.files.iter().map(|file| (file.path.strip_prefix(dir).unwrap().to_string_lossy().replace('\\', "/"), file.matches.len())).collect()
     })
+}
+
+/// The query's caret blinks while it has focus in the active window, and only then: a blurred query kept redrawing
+/// every part twice a second until the view closed, an idle window included.
+#[gpui::test]
+fn the_query_caret_blinks_only_while_it_has_focus_in_the_active_window(cx: &mut TestAppContext) {
+    let (dir, workbench, cx) = search("search-caret-blink", cx);
+    run(&workbench, "workbench.view.search", vec![], cx);
+    // The status bar's draws over a second, drawing as the window does after each redraw: every part draws again when
+    // the Workbench redraws.
+    let draws = |cx: &mut VisualTestContext| {
+        let renders = |cx: &mut VisualTestContext| workbench.read_with(cx, |workbench, cx| workbench.part_view_entity(CachedPart::StatusBar).expect("the status bar draws").read(cx).renders);
+        cx.update(|window, cx| drop(window.draw(cx)));
+        let before = renders(cx);
+        for _ in 0..4 {
+            cx.executor().advance_clock(Duration::from_millis(250));
+            cx.run_until_parked();
+            cx.update(|window, cx| drop(window.draw(cx)));
+        }
+        renders(cx) - before
+    };
+    assert!(draws(cx) > 0, "the focused query's caret blinks");
+    run(&workbench, "workbench.view.explorer", vec![], cx);
+    draws(cx);
+    assert_eq!(draws(cx), 0, "a blurred query's caret does not redraw");
+    run(&workbench, "workbench.view.search", vec![], cx);
+    assert!(draws(cx) > 0, "focused again, it blinks again");
+    cx.deactivate_window();
+    draws(cx);
+    assert_eq!(draws(cx), 0, "nor while the window is in the background");
+    cx.update(|window, _| window.activate_window());
+    cx.run_until_parked();
+    assert!(draws(cx) > 0, "the window in front again, its first draw starts the blink");
+    std::fs::remove_dir_all(dir).unwrap();
 }
 
 #[gpui::test]

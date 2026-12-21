@@ -8,6 +8,7 @@ use config::service::Settings;
 use config::workspace::Workspace;
 use exthost::scan::scan_extension;
 use gpui::{Modifiers, MouseButton, ScrollDelta, ScrollEvent, TestAppContext, VisualTestContext, point, px};
+use serde_json::{Value, json};
 
 use crate::host_sync::HostSync;
 use crate::languages::Languages;
@@ -49,6 +50,35 @@ fn part_renders(workbench: &gpui::Entity<Workbench>, part: Part, cx: &mut Visual
 
 fn view_renders(workbench: &gpui::Entity<Workbench>, part: CachedPart, cx: &mut VisualTestContext) -> usize {
     workbench.read_with(cx, |workbench, cx| workbench.part_view_entity(part).expect("the part draws").read(cx).renders)
+}
+
+/// statusbarPart.ts: an extension's `$setEntry` updates its entry's item. Extensions set entries on timers, and each
+/// call drew every part, unchanged entries included: an idle window drew whole frames at the extension's pace.
+#[gpui::test]
+fn an_extension_status_entry_draws_only_the_status_bar_and_only_when_it_changes(cx: &mut TestAppContext) {
+    let (dir, workbench, cx) = explorer("status-entry", cx);
+    let set = |text: &str, cx: &mut VisualTestContext| {
+        let args = [json!("ext.entry"), json!("entry"), json!("ext"), json!("Entry"), json!(text), Value::Null, json!(false), Value::Null, Value::Null, Value::Null, json!(true), json!(10)];
+        workbench.update(cx, |workbench, cx| drop(workbench.set_extension_status_entry(&args, cx)));
+        cx.run_until_parked();
+        draw(cx);
+    };
+    let counts = |cx: &mut VisualTestContext| [CachedPart::Grid(Part::SideBar), CachedPart::Grid(Part::Editor), CachedPart::Grid(Part::ActivityBar), CachedPart::TitleBar, CachedPart::StatusBar].map(|part| view_renders(&workbench, part, cx));
+    set("1", cx);
+    let before = counts(cx);
+    set("2", cx);
+    let after = counts(cx);
+    assert_eq!(std::array::from_fn::<_, 4, _>(|i| after[i] - before[i]), [0; 4], "the other parts keep their frame");
+    assert!(after[4] > before[4], "the status bar draws the new text");
+    set("2", cx);
+    assert_eq!(counts(cx), after, "an unchanged entry draws nothing");
+    workbench.update(cx, |workbench, cx| drop(workbench.dispose_extension_status_entry(&[json!("ext.entry")], cx)));
+    cx.run_until_parked();
+    draw(cx);
+    let disposed = counts(cx);
+    assert_eq!(std::array::from_fn::<_, 4, _>(|i| disposed[i] - after[i]), [0; 4]);
+    assert!(disposed[4] > after[4], "the status bar drops the entry");
+    std::fs::remove_dir_all(dir).unwrap();
 }
 
 /// GridView's LeafNode::layout skips a view whose bounds did not change during a sash drag.

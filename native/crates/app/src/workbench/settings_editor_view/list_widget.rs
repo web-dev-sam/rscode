@@ -589,7 +589,7 @@ impl Workbench {
         let state = &self.settings_editor.list;
         let (id, focus) = if key { (InputId::SettingsListKey, state.key_focus.clone()) } else { (InputId::SettingsListValue, state.value_focus.clone()) };
         window.focus(&focus, cx);
-        self.blink_caret(id, window, cx);
+        self.blink_caret(id, cx);
         cx.notify();
     }
 

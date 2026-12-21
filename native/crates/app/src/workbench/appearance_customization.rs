@@ -336,7 +336,7 @@ impl Workbench {
             FocusTarget::Name => {
                 if let Some(focus) = self.appearance_editor.name_focus.clone() {
                     window.focus(&focus, cx);
-                    self.blink_caret(InputId::AppearanceName, window, cx);
+                    self.blink_caret(InputId::AppearanceName, cx);
                 }
             }
             FocusTarget::Color(index) => {
@@ -381,7 +381,7 @@ impl Workbench {
         if let Some(focus) = handle {
             window.focus(&focus, cx);
             if !grid_focused {
-                self.blink_caret(InputId::IconSelectSearch, window, cx);
+                self.blink_caret(InputId::IconSelectSearch, cx);
             }
         }
     }

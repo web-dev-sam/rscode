@@ -601,7 +601,7 @@ impl Workbench {
             }));
         let content = match widget.context {
             WidgetContext::TriggerPoint => self.trigger_breakpoint_select(widget, cx),
-            _ => self.breakpoint_widget_input(widget, focused, cx),
+            _ => self.breakpoint_widget_input(widget, focused, window, cx),
         };
         Some(
             div()
@@ -622,7 +622,7 @@ impl Workbench {
         )
     }
 
-    fn breakpoint_widget_input(&self, widget: &BreakpointWidget, focused: bool, cx: &mut Context<Self>) -> AnyElement {
+    fn breakpoint_widget_input(&self, widget: &BreakpointWidget, focused: bool, window: &Window, cx: &mut Context<Self>) -> AnyElement {
         div()
             .flex_1()
             .h(px(22.))
@@ -636,7 +636,7 @@ impl Workbench {
                 "escape" => workbench.close_breakpoint_widget(window, cx),
                 _ => {}
             }))
-            .child(self.input_text(InputId::BreakpointWidget, InputLook { password: false, placeholder: Some(placeholder(widget.context)), focused }, cx))
+            .child(self.input_text(InputId::BreakpointWidget, InputLook { password: false, placeholder: Some(placeholder(widget.context)), focused }, window, cx))
             .into_any_element()
     }
 

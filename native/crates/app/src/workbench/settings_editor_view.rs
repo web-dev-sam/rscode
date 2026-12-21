@@ -1040,6 +1040,7 @@ impl Workbench {
             .child(div().flex_1().h(px(20.)).pl(px(6.)).mr(px(160.)).flex().text_size(px(13.)).child(self.input_text(
                 InputId::SettingsSearch,
                 InputLook { password: false, placeholder: Some(crate::nls::localize_key(Some("vs/workbench/contrib/preferences/browser/settingsEditor2#SearchSettings.AriaLabel"), "Search settings").into_owned()), focused },
+                window,
                 cx,
             )))
             .child(widgets)
@@ -1791,7 +1792,7 @@ impl Workbench {
             (None, false) => self.theme.color(border).unwrap_or(transparent()),
         };
         let text = match editing {
-            Some(_) => self.input_text(InputId::SettingsValue, InputLook { password: false, placeholder: None, focused }, cx).into_any_element(),
+            Some(_) => self.input_text(InputId::SettingsValue, InputLook { password: false, placeholder: None, focused }, window, cx).into_any_element(),
             None => div().debug_selector(|| format!("setting-text-value-{}", editor.model.settings[index].key)).truncate().child(text_of(&editor.inspections[index].value)).into_any_element(),
         };
         let input = div()

@@ -303,6 +303,7 @@ impl Workbench {
                 menu_bounds: view.menu_bounds.clone(),
                 show_menu: Some(Workbench::show_comments_filter_menu),
             },
+            window,
             cx,
         )
     }

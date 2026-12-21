@@ -1267,6 +1267,7 @@ impl Workbench {
             .child(div().flex_1().h(px(25.)).pl(px(10.)).mr(px(if recording { 178. } else { 88. })).flex().text_size(px(14.)).child(self.input_text(
                 InputId::KeybindingsSearch,
                 InputLook { password: false, placeholder: Some(placeholder), focused },
+                window,
                 cx,
             )))
             .child(actions)
@@ -1560,7 +1561,7 @@ impl Workbench {
             .font_family("Menlo")
             .text_size(px(13. * 0.9))
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
-            .child(self.input_text(InputId::KeybindingsWhen, InputLook { password: false, placeholder: None, focused }, cx))
+            .child(self.input_text(InputId::KeybindingsWhen, InputLook { password: false, placeholder: None, focused }, window, cx))
     }
 
     /// `SourceColumnRenderer`: User or System, or the contributing extension's name as a link.

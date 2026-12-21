@@ -186,6 +186,7 @@ impl Workbench {
                 menu_bounds: console.filter_menu_bounds.clone(),
                 show_menu: None,
             },
+            window,
             cx,
         )
     }
@@ -523,7 +524,7 @@ impl Workbench {
             .border_color(self.color("panel.border"))
             .on_mouse_down(MouseButton::Left, cx.listener(|workbench, _, window, cx| window.focus(&workbench.debug_console.input_focus, cx)))
             .child(self.icon("chevron-right", 20., 16., prompt_color))
-            .child(div().flex_1().h(px(line_height)).flex().child(self.input_text(InputId::DebugConsole, InputLook { password: false, placeholder: None, focused }, cx)))
+            .child(div().flex_1().h(px(line_height)).flex().child(self.input_text(InputId::DebugConsole, InputLook { password: false, placeholder: None, focused }, window, cx)))
             // The chevron is 20px wide.
             .children(self.repl_suggest_widget(20., input_height, window, cx));
         let console = div()

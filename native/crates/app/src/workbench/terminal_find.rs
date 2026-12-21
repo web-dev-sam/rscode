@@ -116,7 +116,7 @@ impl Workbench {
             }
         };
         let options = find.options;
-        let text = self.input_text(InputId::TerminalFind, InputLook { password: false, placeholder: Some(crate::nls::localize_key(Some("vs/workbench/contrib/codeEditor/browser/find/simpleFindWidget#placeholder.find"), "Find").into_owned()), focused }, cx).into_any_element();
+        let text = self.input_text(InputId::TerminalFind, InputLook { password: false, placeholder: Some(crate::nls::localize_key(Some("vs/workbench/contrib/codeEditor/browser/find/simpleFindWidget#placeholder.find"), "Find").into_owned()), focused }, window, cx).into_any_element();
         let toggle = |icon: &'static str, checked: bool, command: &'static str| {
             let color = if checked { self.foreground_or("inputOption.activeForeground") } else { self.foreground_or("icon.foreground") };
             self.icon(icon, 20., 16., color)

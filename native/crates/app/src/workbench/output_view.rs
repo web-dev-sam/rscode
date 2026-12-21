@@ -363,6 +363,7 @@ impl Workbench {
                 menu_bounds: self.output_view.filter_menu_bounds.clone(),
                 show_menu: Some(Workbench::show_output_filter_menu),
             },
+            window,
             cx,
         )
     }

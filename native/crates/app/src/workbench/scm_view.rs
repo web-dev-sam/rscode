@@ -1320,7 +1320,7 @@ impl Workbench {
         };
         let look = InputLook { password: false, placeholder: Some(placeholder), focused };
         let input = match editing {
-            true => self.input_text(InputId::ScmInput, look, cx).into_any_element(),
+            true => self.input_text(InputId::ScmInput, look, window, cx).into_any_element(),
             // shortcut: another repository's input is a preview until clicked; it clips overflow without scrolling.
             false => {
                 let line_height = px(frame.input_line_height);

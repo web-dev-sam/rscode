@@ -669,7 +669,7 @@ impl Workbench {
     /// explorerviewlet.css `.explorer-item .monaco-inputbox`: a 20px input inside a 1px focusBorder outline
     /// (the message's border while it has one),
     /// and below it the validation message (inputBox.css `.monaco-inputbox-message`).
-    pub(super) fn explorer_input_box(&self, label_line: f32, focused: bool, cx: &mut Context<Self>) -> Div {
+    pub(super) fn explorer_input_box(&self, label_line: f32, focused: bool, window: &Window, cx: &mut Context<Self>) -> Div {
         let message = self.explorer_edit_message();
         let border = match message.as_ref().map(|(_, severity)| *severity) {
             Some(Severity::Error) => "inputValidation.errorBorder",
@@ -715,7 +715,7 @@ impl Workbench {
                     .bg(self.color("input.background"))
                     .text_color(self.foreground_or("input.foreground"))
                     .flex()
-                    .child(div().flex_1().h_full().child(self.input_text(InputId::Explorer, InputLook { password: false, placeholder: None, focused }, cx))),
+                    .child(div().flex_1().h_full().child(self.input_text(InputId::Explorer, InputLook { password: false, placeholder: None, focused }, window, cx))),
             )
             .children(message)
     }

@@ -381,7 +381,7 @@ impl Workbench {
                     cx.stop_propagation();
                     workbench.focus_list_input(key, window, cx);
                 }))
-                .child(self.input_text(id, InputLook { password: false, placeholder: Some(placeholder.into()), focused }, cx))
+                .child(self.input_text(id, InputLook { password: false, placeholder: Some(placeholder.into()), focused }, window, cx))
                 .into_any_element();
         }
         let open = state.dropdown.filter(|(dropdown_key, _)| *dropdown_key == key).map(|(_, option)| option);

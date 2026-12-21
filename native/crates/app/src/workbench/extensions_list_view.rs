@@ -168,7 +168,7 @@ impl Workbench {
             .bg(self.color("input.background"))
             .border_color(border)
             .text_color(self.foreground_or("input.foreground"))
-            .child(div().flex_1().min_w_0().h_full().flex().child(self.input_text(InputId::ExtensionsSearch, InputLook { password: false, placeholder, focused }, cx)))
+            .child(div().flex_1().min_w_0().h_full().flex().child(self.input_text(InputId::ExtensionsSearch, InputLook { password: false, placeholder, focused }, window, cx)))
             .child(div().flex().gap(px(2.)).child(clear).child(filter));
         // Modern UI padding.css: 4px 8px around the 28px box.
         div().h(px(SEARCH_HEADER_HEIGHT)).flex_none().py(px(4.)).px(px(8.)).child(input)

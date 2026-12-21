@@ -1046,7 +1046,7 @@ impl Workbench {
                         }
                         _ => {}
                     }))
-                    .child(self.input_text(InputId::DebugView, InputLook { password: false, placeholder: None, focused }, cx))
+                    .child(self.input_text(InputId::DebugView, InputLook { password: false, placeholder: None, focused }, window, cx))
                     .children(message),
             )
             .into_any_element()

@@ -1059,7 +1059,7 @@ impl Workbench {
             .border_1()
             .border_color(border)
             .rounded(px(4.))
-            .child(div().flex_1().h_full().ml(px(6.)).mr(px(controls_width)).flex().child(self.input_text(id, InputLook { password: false, placeholder: Some(placeholder), focused }, cx)))
+            .child(div().flex_1().h_full().ml(px(6.)).mr(px(controls_width)).flex().child(self.input_text(id, InputLook { password: false, placeholder: Some(placeholder), focused }, window, cx)))
     }
 
     /// A find input option (toggle.css `.monaco-custom-toggle`); a click puts the focus back in its input

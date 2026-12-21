@@ -630,7 +630,7 @@ impl Workbench {
             .bg(self.color("input.background"))
             .text_color(self.foreground_or("input.foreground"))
             .when_some(border, |input, color| input.border_1().border_color(color))
-            .child(div().flex_1().h_full().px(px(4.)).child(self.input_text(InputId::TrustedPath, InputLook { password: false, placeholder: None, focused }, cx)))
+            .child(div().flex_1().h_full().px(px(4.)).child(self.input_text(InputId::TrustedPath, InputLook { password: false, placeholder: None, focused }, window, cx)))
     }
 
     /// `edit(item, false)`: the row's path in an input, focused and selected; Enter accepts, Escape or blur rejects.

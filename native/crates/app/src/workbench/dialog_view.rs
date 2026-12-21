@@ -315,7 +315,7 @@ impl Workbench {
             let focused = shown.inputs[index].focus.is_focused(window);
             let border = if focused { self.color("focusBorder") } else { self.theme.color("input.border").unwrap_or_default() };
             let look = InputLook { password: input.password, placeholder: Some(input.placeholder.clone()), focused };
-            div().pt(px(15.)).flex().child(div().flex_1().h(px(26.)).flex().items_center().px(px(6.)).border_1().border_color(border).bg(self.color("input.background")).child(self.input_text(InputId::Dialog(index), look, cx)))
+            div().pt(px(15.)).flex().child(div().flex_1().h(px(26.)).flex().items_center().px(px(6.)).border_1().border_color(border).bg(self.color("input.background")).child(self.input_text(InputId::Dialog(index), look, window, cx)))
         });
         let inputs: Vec<_> = inputs.collect();
         let checkbox = dialog.checkbox.as_ref().map(|label| {

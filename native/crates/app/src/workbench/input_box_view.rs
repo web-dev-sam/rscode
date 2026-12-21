@@ -711,8 +711,8 @@ impl Workbench {
     }
 
     /// Redraws at each half of the caret's blink (`native_caret_on`) while the focused caret draws: it stops once the
-    /// caret did not draw since the last redraw or no window of the app is active (a blurred input, a window in the
-    /// background), and `input_text` starts it again with the caret's next focused draw.
+    /// caret did not draw since the last redraw (a blurred input, a window in the background), and `input_text` starts
+    /// it again with the caret's next draw.
     fn input_caret_blink(&self, id: InputId, cx: &mut Context<Self>) -> Task<()> {
         const HALF: Duration = Duration::from_millis(500);
         // The time to the next half of the blink, which `caret_moved` (an edit or a move) starts again.
@@ -726,7 +726,7 @@ impl Workbench {
                 cx.background_executor().timer(delay).await;
                 let next = workbench.update(cx, |workbench, cx| {
                     let view = workbench.input_view(id);
-                    if !view.caret_drawn.take() || cx.active_window().is_none() {
+                    if !view.caret_drawn.take() {
                         // This task ends: the next focused draw starts another one.
                         if let Some(task) = view.blink.take() {
                             task.detach();
@@ -1047,8 +1047,9 @@ impl Workbench {
         self.edit_input_box(id, window, cx, |input| input.insert(range, text));
     }
 
-    /// The input element: the value (or placeholder) with its selection, marked text and caret.
-    pub(super) fn input_text(&self, id: InputId, look: InputLook, cx: &mut Context<Self>) -> impl IntoElement {
+    /// The input element: the value (or placeholder) with its selection, marked text and caret. The caret shows only
+    /// in the active window, as a browser's does: the page loses the focus with its window.
+    pub(super) fn input_text(&self, id: InputId, look: InputLook, window: &Window, cx: &mut Context<Self>) -> impl IntoElement {
         let (value, selected_range, caret_char) = match self.input_box(id) {
             Some(input) => (input.value.as_str(), input.selected_range(), input.selection.1),
             None => ("", 0..0, 0),
@@ -1071,8 +1072,9 @@ impl Workbench {
         let colors = |key: &str| (self.theme.color(&format!("editor.snippet{key}HighlightBackground")), self.theme.color(&format!("editor.snippet{key}HighlightBorder")));
         let (tabstop, final_tabstop) = (colors("Tabstop"), colors("FinalTabstop"));
         let placeholders: Vec<_> = self.input_snippet(id).map(|snippet| snippet.placeholders()).unwrap_or_default().into_iter().map(|(range, is_final)| (byte_at(range.start)..byte_at(range.end), is_final)).collect();
-        let caret_on = look.focused && self.input_caret_on(id, cx.background_executor().now().saturating_duration_since(view.caret_moved));
-        if look.focused && self.input_caret_blinks(id) {
+        let caret_shown = look.focused && window.is_window_active();
+        let caret_on = caret_shown && self.input_caret_on(id, cx.background_executor().now().saturating_duration_since(view.caret_moved));
+        if caret_shown && self.input_caret_blinks(id) {
             view.caret_drawn.set(true);
             if view.blink.borrow().is_none() {
                 let blink = self.input_caret_blink(id, cx);

@@ -435,7 +435,7 @@ impl Workbench {
             .border_1()
             .border_color(border)
             .rounded(px(4.))
-            .child(div().flex_1().h_full().ml(px(4.)).mr(px(44.)).flex().child(self.input_text(input_id, InputLook { password: false, placeholder: Some(placeholder.into()), focused }, cx)))
+            .child(div().flex_1().h_full().ml(px(4.)).mr(px(44.)).flex().child(self.input_text(input_id, InputLook { password: false, placeholder: Some(placeholder.into()), focused }, window, cx)))
             .child(
                 div()
                     .absolute()

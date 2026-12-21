@@ -30,7 +30,7 @@ impl Workbench {
     /// In the title (`view_filter_in_header`): 200px, while focused up to 400px of the room the tabs leave, 10px right
     /// margin. At the top of the view: the view's width less 20px margins each side (`.pane-body .viewpane-filter-container`).
     /// The badge hides in a view below 400px (`.small`), and in a panel title shows while the box is focused.
-    pub(super) fn view_filter_box(&self, filter: ViewFilter<'_>, cx: &mut Context<Self>) -> Div {
+    pub(super) fn view_filter_box(&self, filter: ViewFilter<'_>, window: &Window, cx: &mut Context<Self>) -> Div {
         let header = self.view_filter_in_header(filter.container);
         let height = if self.theme.kind == ThemeKind::Light { 25. } else { 24. };
         let border = if filter.focused { self.color("focusBorder") } else { self.theme.color("input.border").unwrap_or(self.color("input.background")) };
@@ -82,7 +82,7 @@ impl Workbench {
             .bg(self.color("input.background"))
             .border_color(border)
             .text_color(self.foreground_or("input.foreground"))
-            .child(div().flex_1().min_w_0().h_full().flex().child(self.input_text(filter.input, look, cx)))
+            .child(div().flex_1().min_w_0().h_full().flex().child(self.input_text(filter.input, look, window, cx)))
             .children(badge)
             .children(filter_button);
         match header {

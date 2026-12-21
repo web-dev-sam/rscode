@@ -453,7 +453,7 @@ impl Workbench {
                     .font_weight(font.weight)
                     .text_size(px(font.size))
                     .line_height(px(font.line_height))
-                    .child(self.input_text(InputId::Rename, InputLook { password: false, placeholder: None, focused }, cx)),
+                    .child(self.input_text(InputId::Rename, InputLook { password: false, placeholder: None, focused }, window, cx)),
             );
         let shadow = self.theme.color("widget.shadow");
         let border = self.theme.color("widget.border");

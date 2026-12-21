@@ -494,7 +494,7 @@ impl Workbench {
             .bg(self.color("input.background"))
             .text_color(self.foreground_or("input.foreground"))
             .cursor_text()
-            .child(div().flex_1().min_w_0().h(px(20.)).flex().text_size(px(13.)).child(self.input_text(InputId::TestingFilter, look, cx)))
+            .child(div().flex_1().min_w_0().h(px(20.)).flex().text_size(px(13.)).child(self.input_text(InputId::TestingFilter, look, window, cx)))
             .child(div().absolute().top_0().bottom_0().right(px(3.)).flex().items_center().child(more_filters));
         div().flex_none().mx(px(12.)).my(px(4.)).flex().child(input)
     }

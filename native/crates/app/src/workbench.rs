@@ -2180,7 +2180,7 @@ impl Workbench {
             let is_selected = !sticky && !row.is_new && tree.selected.contains(&path);
             let is_focused = !sticky && !row.is_new && tree.focused.as_ref() == Some(&path);
             let name = match (is_edited, navigation) {
-                (true, _) => self.explorer_input_box(label_line, edit_focused, cx).into_any_element(),
+                (true, _) => self.explorer_input_box(label_line, edit_focused, window, cx).into_any_element(),
                 (false, Some(navigation)) => self.compressed_label(&row.compressed, &navigation, is_focused, segment_drop_target, cx).into_any_element(),
                 (false, None) => self.explorer_find_label(row.name, &path, (is_dir || row.has_nests) && !row.expanded),
             };

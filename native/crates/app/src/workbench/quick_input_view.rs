@@ -834,7 +834,7 @@ impl Workbench {
             .bg(self.color("input.background"))
             .text_color(self.foreground_or("input.foreground"))
             .when(input.can_select_many, |input_box| input_box.ml(px(5.)))
-            .child(div().flex_1().h_full().mx(px(6.)).flex().child(self.input_text(InputId::QuickInput, InputLook { password: input.password, placeholder: input.placeholder.clone(), focused }, cx)))
+            .child(div().flex_1().h_full().mx(px(6.)).flex().child(self.input_text(InputId::QuickInput, InputLook { password: input.password, placeholder: input.placeholder.clone(), focused }, window, cx)))
             .children(count)
             .children(input_buttons.into_iter().map(|button| div().mr(px(2.)).child(self.quick_input_button(button, 20., cx))))
     }

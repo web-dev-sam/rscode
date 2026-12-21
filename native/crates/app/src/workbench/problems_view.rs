@@ -704,6 +704,7 @@ impl Workbench {
                 menu_bounds: self.problems.menu_bounds.clone(),
                 show_menu: Some(Workbench::show_problems_filter_menu),
             },
+            window,
             cx,
         )
     }

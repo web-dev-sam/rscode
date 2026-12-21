@@ -687,7 +687,7 @@ impl Workbench {
                 .rounded(px(4.))
                 .text_color(self.foreground_or("input.foreground"))
                 .cursor_text()
-                .child(div().flex_1().min_w_0().h_full().ml(px(6.)).flex().child(self.input_text(id, InputLook { password: false, placeholder: Some(placeholder.into()), focused }, cx)))
+                .child(div().flex_1().min_w_0().h_full().ml(px(6.)).flex().child(self.input_text(id, InputLook { password: false, placeholder: Some(placeholder.into()), focused }, window, cx)))
                 .child(controls.mr(px(1.)))
         };
         let filter_button = self

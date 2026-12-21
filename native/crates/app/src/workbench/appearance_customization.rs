@@ -727,7 +727,7 @@ impl Workbench {
             .border_color(input_border)
             .bg(self.color("input.background"))
             .child(div().w(px(24.)).h(px(24.)).flex_none().flex().items_center().justify_center().child(self.icon(preview_icon, 16., 16., preview_color)))
-            .child(div().flex().flex_1().min_w_0().h_full().pl(px(4.)).pr(px(6.)).child(self.input_text(InputId::AppearanceName, InputLook { password: false, placeholder: Some(placeholder.into_owned()), focused: name_focused }, cx)));
+            .child(div().flex().flex_1().min_w_0().h_full().pl(px(4.)).pr(px(6.)).child(self.input_text(InputId::AppearanceName, InputLook { password: false, placeholder: Some(placeholder.into_owned()), focused: name_focused }, window, cx)));
 
         let name_section = div()
             .flex()
